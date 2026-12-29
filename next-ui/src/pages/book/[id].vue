@@ -44,12 +44,14 @@
         :book="book"
         :one-shot-attributes="book.oneshot ? series?.metadata : undefined"
       />
+      <ReadingStatisticsPanel :book-id="bookId" />
     </template>
   </v-container>
 </template>
 
 <script lang="ts" setup>
 import { useQuery } from '@pinia/colada'
+import ReadingStatisticsPanel from '@/components/user/ReadingStatisticsPanel.vue'
 import { bookDetailQuery } from '@/colada/books'
 import EmptyStateNetworkError from '@/components/EmptyStateNetworkError.vue'
 import BookView from '../../components/book/view/BookView.vue'

@@ -305,6 +305,7 @@
 </template>
 
 <script lang="ts">
+import ReadingSession from '@/services/reading-session'
 import Vue from 'vue'
 import D2Reader, {Locator} from '@d-i-t-a/reader'
 import urls, {bookManifestUrl, bookPositionsUrl} from '@/functions/urls'
@@ -345,6 +346,7 @@ export default Vue.extend({
       siblingPrevious: {} as BookDto,
       siblingNext: {} as BookDto,
       incognito: false,
+      readingSession: new ReadingSession(),
       context: {} as Context,
       contextName: '',
       showSettings: false,
@@ -448,6 +450,7 @@ export default Vue.extend({
     this.d2Reader.stop()
   },
   destroyed() {
+    this.readingSession.stop()
     this.$vuetify.rtl = (this.$t('common.locale_rtl') === 'true')
     if (screenfull.isEnabled) {
       screenfull.off('change', this.fullscreenChanged)
@@ -724,6 +727,7 @@ export default Vue.extend({
       this.toggleToolbars()
     },
     async setup(bookId: string) {
+      const startReadingSession = this.readingSession.prepare(this.$komgaBooks, bookId)
       this.book = await this.$komgaBooks.getBook(bookId)
       this.series = await this.$komgaSeries.getOneSeries(this.book.seriesId)
 
@@ -822,6 +826,7 @@ export default Vue.extend({
         },
       })
 
+      if (!this.incognito) startReadingSession()
       this.fixedLayout = this.d2Reader.publicationLayout === 'fixed'
 
       this.tocs.toc = this.d2Reader.tableOfContents

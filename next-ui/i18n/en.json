@@ -83,6 +83,10 @@
     "defaultMessage": "No results",
     "description": "Search Filter: no results"
   },
+  "/S9b2m": {
+    "defaultMessage": "Reading minutes",
+    "description": "Reading statistics label for reading minutes"
+  },
   "/TRmi5": {
     "defaultMessage": "Sharing labels",
     "description": "Combobox sharing label: label"
@@ -122,6 +126,10 @@
   "0JF9f5": {
     "defaultMessage": "Collapse sidebar",
     "description": "Sidebar button: tooltip collapse"
+  },
+  "0LnyKe": {
+    "defaultMessage": "All devices",
+    "description": "Reading statistics label for all devices"
   },
   "0MePSx": {
     "defaultMessage": "Drag here to pin a library",
@@ -215,6 +223,10 @@
     "defaultMessage": "Sharing labels",
     "description": "Book view table: sharing labels  header"
   },
+  "27cgmF": {
+    "defaultMessage": "Opened at",
+    "description": "Reading statistics label for opened at"
+  },
   "2Bh8F2": {
     "defaultMessage": "Latest",
     "description": "Updates view: badge showing next to the latest release number"
@@ -242,6 +254,10 @@
   "2uUiqM": {
     "defaultMessage": "Series ordering",
     "description": "Form edit collection: General - series ordering"
+  },
+  "35VBOD": {
+    "defaultMessage": "No reading history yet.",
+    "description": "Reading statistics label for no reading history yet"
   },
   "3DBPuv": {
     "defaultMessage": "Scroll",
@@ -518,6 +534,10 @@
   "8P7Yn+": {
     "defaultMessage": "Age rating",
     "description": "Filter panel: Age rating"
+  },
+  "8R2Kgy": {
+    "defaultMessage": "Times opened",
+    "description": "Reading statistics label for times opened"
   },
   "8Yd/3a": {
     "defaultMessage": "Role name",
@@ -1035,6 +1055,10 @@
     "defaultMessage": "Read list updated: {readlist}",
     "description": "Snackbar notification shown upon successful readlist update"
   },
+  "IWTIOP": {
+    "defaultMessage": "First opened",
+    "description": "Reading statistics label for first opened"
+  },
   "IXhDH6": {
     "defaultMessage": "Duplicate page",
     "description": "Unknown Duplicate Page Table: alt description for thumbnail"
@@ -1467,6 +1491,10 @@
     "defaultMessage": "Select book",
     "description": "Book picker dialog: title"
   },
+  "ShXoOA": {
+    "defaultMessage": "Next",
+    "description": "Reading statistics label for next"
+  },
   "Sj0HXz": {
     "defaultMessage": "Allow only labels",
     "description": "User creation/edit dialog: Allow only labels field label"
@@ -1594,6 +1622,10 @@
   "UvhIIT": {
     "defaultMessage": "Shared Libraries",
     "description": "User creation/edit dialog: Shared Libraries field"
+  },
+  "UwxdI8": {
+    "defaultMessage": "Reading history",
+    "description": "Reading statistics label for reading history"
   },
   "UxBl+J": {
     "defaultMessage": "Light",
@@ -2627,6 +2659,10 @@
     "defaultMessage": "General",
     "description": "Form add/edit library: General"
   },
+  "h6X6Ic": {
+    "defaultMessage": "Reading statistics",
+    "description": "Reading statistics label for reading statistics"
+  },
   "hBanlz": {
     "defaultMessage": "Genre",
     "description": "Filter panel: Genre"
@@ -2858,6 +2894,10 @@
   "l7mpQK": {
     "defaultMessage": "Read",
     "description": "Series view: read indicator"
+  },
+  "lC4Gem": {
+    "defaultMessage": "Book",
+    "description": "Reading statistics label for book"
   },
   "lDnmZD": {
     "defaultMessage": "Updates",
@@ -3243,6 +3283,10 @@
     "defaultMessage": "The book file could not be analyzed:",
     "description": "Book view: media error"
   },
+  "skaQSo": {
+    "defaultMessage": "Device",
+    "description": "Reading statistics label for device"
+  },
   "so1P5Y": {
     "defaultMessage": "Refresh book local artwork",
     "description": "Task name: RefreshBookLocalArtwork"
@@ -3447,6 +3491,10 @@
     "defaultMessage": "Automatic ordering",
     "description": "Collection view: automatic ordering"
   },
+  "wUtu1p": {
+    "defaultMessage": "Last opened",
+    "description": "Reading statistics label for last opened"
+  },
   "wXGljO": {
     "defaultMessage": "Resume",
     "description": "Series menu: resume reading button"
@@ -3510,6 +3558,10 @@
   "y1P/K4": {
     "defaultMessage": "Latest activity",
     "description": "User table header: user latest activity"
+  },
+  "y1lMIz": {
+    "defaultMessage": "Previous",
+    "description": "Reading statistics label for previous"
   },
   "y3nPgO": {
     "defaultMessage": "Performs a deep scan of the library files. Depending on your library size, this may take a long time.",

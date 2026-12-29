@@ -62,6 +62,9 @@
   "/NAG9i": {
     "defaultMessage": "결과 없음"
   },
+  "/S9b2m": {
+    "defaultMessage": "읽기 시간(분)"
+  },
   "/TRmi5": {
     "defaultMessage": "공유 라벨"
   },
@@ -91,6 +94,9 @@
   },
   "0JF9f5": {
     "defaultMessage": "사이드바 닫기"
+  },
+  "0LnyKe": {
+    "defaultMessage": "모든 기기"
   },
   "0MePSx": {
     "defaultMessage": "여기로 드래그하여 서재 고정"
@@ -161,6 +167,9 @@
   "1z+Z+q": {
     "defaultMessage": "공유 라벨"
   },
+  "27cgmF": {
+    "defaultMessage": "열람 시각"
+  },
   "2Bh8F2": {
     "defaultMessage": "최신"
   },
@@ -181,6 +190,9 @@
   },
   "2uUiqM": {
     "defaultMessage": "시리즈 정렬"
+  },
+  "35VBOD": {
+    "defaultMessage": "아직 독서 이력이 없습니다."
   },
   "3DBPuv": {
     "defaultMessage": "스크롤"
@@ -388,6 +400,9 @@
   },
   "8P7Yn+": {
     "defaultMessage": "연령 등급"
+  },
+  "8R2Kgy": {
+    "defaultMessage": "열람 횟수"
   },
   "8Yd/3a": {
     "defaultMessage": "역할 이름"
@@ -776,6 +791,9 @@
   "IIqDdQ": {
     "defaultMessage": "읽기 목록 수정됨: {readlist}"
   },
+  "IWTIOP": {
+    "defaultMessage": "첫 열람"
+  },
   "IXhDH6": {
     "defaultMessage": "중복 페이지"
   },
@@ -1100,6 +1118,9 @@
   "SZHxy4": {
     "defaultMessage": "책 선택"
   },
+  "ShXoOA": {
+    "defaultMessage": "다음"
+  },
   "Sj0HXz": {
     "defaultMessage": "설정한 라벨만 허용"
   },
@@ -1195,6 +1216,9 @@
   },
   "UvhIIT": {
     "defaultMessage": "공유 서재"
+  },
+  "UwxdI8": {
+    "defaultMessage": "독서 이력"
   },
   "UxBl+J": {
     "defaultMessage": "밝음"
@@ -1970,6 +1994,9 @@
   "h6C8/l": {
     "defaultMessage": "일반"
   },
+  "h6X6Ic": {
+    "defaultMessage": "독서 통계"
+  },
   "hBanlz": {
     "defaultMessage": "장르"
   },
@@ -2143,6 +2170,9 @@
   },
   "l7mpQK": {
     "defaultMessage": "읽음"
+  },
+  "lC4Gem": {
+    "defaultMessage": "책"
   },
   "lDnmZD": {
     "defaultMessage": "업데이트"
@@ -2432,6 +2462,9 @@
   "sjC8ot": {
     "defaultMessage": "책 파일을 분석할 수 없습니다:"
   },
+  "skaQSo": {
+    "defaultMessage": "기기"
+  },
   "so1P5Y": {
     "defaultMessage": "책 로컬 아트워크 새로 고침"
   },
@@ -2585,6 +2618,9 @@
   "wRjFWz": {
     "defaultMessage": "자동 정렬"
   },
+  "wUtu1p": {
+    "defaultMessage": "마지막 열람"
+  },
   "wXGljO": {
     "defaultMessage": "이어서 읽기"
   },
@@ -2632,6 +2668,9 @@
   },
   "y1P/K4": {
     "defaultMessage": "마지막 활동"
+  },
+  "y1lMIz": {
+    "defaultMessage": "이전"
   },
   "y3nPgO": {
     "defaultMessage": "서재 파일을 심층 스캔합니다. 서재 크기에 따라 시간이 오래 걸릴 수 있습니다."

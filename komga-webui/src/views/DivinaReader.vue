@@ -316,6 +316,7 @@
 </template>
 
 <script lang="ts">
+import ReadingSession from '@/services/reading-session'
 import {debounce} from 'lodash'
 import SettingsSelect from '@/components/SettingsSelect.vue'
 import SettingsSwitch from '@/components/SettingsSwitch.vue'
@@ -369,6 +370,7 @@ export default Vue.extend({
       context: {} as Context,
       contextName: '',
       incognito: false,
+      readingSession: new ReadingSession(),
       siblingPrevious: {} as BookDto,
       siblingNext: {} as BookDto,
       jumpToNextBook: false,
@@ -470,6 +472,7 @@ export default Vue.extend({
     this.setup(this.bookId, Number(this.$route.query.page))
   },
   destroyed() {
+    this.readingSession.stop()
     document.documentElement.classList.remove('html-reader')
 
     this.$vuetify.rtl = (this.$t('common.locale_rtl') === 'true')
@@ -680,6 +683,7 @@ export default Vue.extend({
       this.shortcuts[e.key]?.execute(this)
     },
     async setup(bookId: string, page?: number) {
+      const startReadingSession = this.readingSession.prepare(this.$komgaBooks, bookId)
       this.$debug('[setup]', `bookId:${bookId}`, `page:${page}`)
       this.book = await this.$komgaBooks.getBook(bookId)
       this.series = await this.$komgaSeries.getOneSeries(this.book.seriesId)
@@ -707,6 +711,7 @@ export default Vue.extend({
       const pageDtos = (await this.$komgaBooks.getBookPages(bookId))
       pageDtos.forEach((p: any) => p['url'] = this.getPageUrl(p))
       this.pages = pageDtos as PageDtoWithUrl[]
+      if (!this.incognito && this.pages.length) startReadingSession()
 
       this.$debug('[setup]', `pages count:${this.pagesCount}`, 'read progress:', this.book.readProgress)
       if (page && page >= 1 && page <= this.pagesCount) {

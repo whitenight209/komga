@@ -23,6 +23,14 @@ export default class KomgaBooksService {
     this.http = http
   }
 
+  async openReadingSession(sessionId: string, bookId: string, deviceId: string) {
+    await this.http.post(`/api/v1/reading/sessions/${sessionId}`, {bookId, deviceId}, {timeout: 10_000})
+  }
+
+  async sendReadingSignal(sessionId: string, sequence: number, continuous: boolean) {
+    await this.http.post(`/api/v1/reading/sessions/${sessionId}/signal`, {sequence, continuous}, {timeout: 10_000})
+  }
+
   async getBooksList(search: BookSearch, pageRequest?: PageRequest): Promise<Page<BookDto>> {
     try {
       return (await this.http.post(`${API_BOOKS}/list`, search, {

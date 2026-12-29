@@ -244,6 +244,7 @@ declare module 'vue' {
     UserMenuItemNavigation: typeof import('./components/user/menu/item/Navigation.vue')['default']
     UserMenuItemSettings: typeof import('./components/user/menu/item/Settings.vue')['default']
     UserMenuItemTheme: typeof import('./components/user/menu/item/Theme.vue')['default']
+    UserReadingStatisticsPanel: typeof import('./components/user/ReadingStatisticsPanel.vue')['default']
     UserTable: typeof import('./components/user/Table.vue')['default']
   }
   export interface GlobalDirectives {
