@@ -304,6 +304,12 @@ const router = new Router({
       props: (route) => ({bookId: route.params.bookId}),
     },
     {
+      path: '/book/:bookId/read-pdf',
+      name: 'read-pdf',
+      component: () => import(/* webpackChunkName: "read-pdf" */ './views/PdfTextReader.vue'),
+      props: (route) => ({bookId: route.params.bookId}),
+    },
+    {
       path: '*',
       name: 'notfound',
       component: () => import(/* webpackChunkName: "notfound" */ './views/PageNotFound.vue'),

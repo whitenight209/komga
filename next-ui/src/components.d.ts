@@ -40,6 +40,7 @@ declare module 'vue' {
     BookFormGeneral: typeof import('./components/book/form/General.vue')['default']
     BookFormNotableEntities: typeof import('./components/book/form/NotableEntities.vue')['default']
     BookFormTags: typeof import('./components/book/form/Tags.vue')['default']
+    BookMarksSentenceBookmarks: typeof import('./components/book/bookmarks/SentenceBookmarks.vue')['default']
     BookMenuSheet: typeof import('./components/book/menu/Sheet.vue')['default']
     BookNavigation: typeof import('./components/book/Navigation.vue')['default']
     BookView: typeof import('./components/book/view/BookView.vue')['default']

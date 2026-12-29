@@ -2,6 +2,7 @@
   <v-container class="ma-0 pa-0 full-height" fluid v-if="pages.length > 0"
                :style="`width: 100%; background-color: ${backgroundColor}`"
   >
+    <reading-time-tracker v-if="readingTimeReady && !incognito" :key="bookId" :book-id="bookId"/>
     <div>
       <v-slide-y-transition>
         <!-- Top Toolbar-->
@@ -16,6 +17,11 @@
             @click="closeBook"
           >
             <v-icon>mdi-arrow-left</v-icon>
+          </v-btn>
+          <v-btn v-if="book.media && book.media.mediaProfile.toUpperCase() === 'PDF'"
+                 icon :aria-label="$t('sentence_bookmarks.selectable')"
+                 :to="{name: 'read-pdf', params: {bookId}, query: {page: String(page), incognito: String(incognito)}}">
+            <v-icon>mdi-text-box-search-outline</v-icon>
           </v-btn>
           <v-toolbar-title> {{ bookTitle }}</v-toolbar-title>
           <v-spacer></v-spacer>
@@ -349,9 +355,12 @@ import screenfull from 'screenfull'
 import {ItemTypes} from '@/types/items'
 import {getBookReadRouteFromMedia} from '@/functions/book-format'
 
+import ReadingTimeTracker from '@/components/readers/ReadingTimeTracker.vue'
+
 export default Vue.extend({
   name: 'DivinaReader',
   components: {
+    ReadingTimeTracker,
     ContinuousReader,
     PagedReader,
     SettingsSwitch,
@@ -369,6 +378,7 @@ export default Vue.extend({
       context: {} as Context,
       contextName: '',
       incognito: false,
+      readingTimeReady: false,
       siblingPrevious: {} as BookDto,
       siblingNext: {} as BookDto,
       jumpToNextBook: false,
@@ -680,6 +690,7 @@ export default Vue.extend({
       this.shortcuts[e.key]?.execute(this)
     },
     async setup(bookId: string, page?: number) {
+      this.readingTimeReady = false
       this.$debug('[setup]', `bookId:${bookId}`, `page:${page}`)
       this.book = await this.$komgaBooks.getBook(bookId)
       this.series = await this.$komgaSeries.getOneSeries(this.book.seriesId)
@@ -707,6 +718,7 @@ export default Vue.extend({
       const pageDtos = (await this.$komgaBooks.getBookPages(bookId))
       pageDtos.forEach((p: any) => p['url'] = this.getPageUrl(p))
       this.pages = pageDtos as PageDtoWithUrl[]
+      this.readingTimeReady = true
 
       this.$debug('[setup]', `pages count:${this.pagesCount}`, 'read progress:', this.book.readProgress)
       if (page && page >= 1 && page <= this.pagesCount) {

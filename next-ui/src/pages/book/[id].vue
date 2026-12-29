@@ -40,8 +40,35 @@
     <EmptyStateNetworkError v-else-if="error" />
 
     <template v-else-if="book">
+      <div
+        v-if="showBookmarks && supportsBookmarks"
+        class="px-4 pt-2 pb-3"
+      >
+        <v-btn
+          prepend-icon="i-mdi:arrow-left"
+          :to="bookmarksLink"
+          variant="text"
+        >
+          {{
+            $formatMessage({
+              description: 'Sentence bookmarks: return to book',
+              defaultMessage: 'Book details',
+              id: 'PsFssX',
+            })
+          }}
+        </v-btn>
+      </div>
+      <SentenceBookmarks
+        v-if="showBookmarks && supportsBookmarks"
+        :book-id="bookId"
+        :book-title="book.metadata.title"
+        :can-read="hasRole('PAGE_STREAMING') && book.media.status === 'READY'"
+        class="px-4"
+      />
       <BookView
+        v-else
         :book="book"
+        :bookmarks-link="supportsBookmarks ? bookmarksLink : undefined"
         :one-shot-attributes="book.oneshot ? series?.metadata : undefined"
       />
     </template>
@@ -53,6 +80,8 @@ import { useQuery } from '@pinia/colada'
 import { bookDetailQuery } from '@/colada/books'
 import EmptyStateNetworkError from '@/components/EmptyStateNetworkError.vue'
 import BookView from '../../components/book/view/BookView.vue'
+import SentenceBookmarks from '@/components/book/bookmarks/SentenceBookmarks.vue'
+import { useCurrentUser } from '@/colada/users'
 import { seriesDetailQuery } from '@/colada/series'
 import { useBrowsingContextFromRouteQuery } from '@/composables/browsingContext'
 import { popBrowsingContext, pushBrowsingContext } from '@/functions/browsing-context'
@@ -66,6 +95,20 @@ const {
   isPending,
 } = useQuery(() => ({
   ...bookDetailQuery({ bookId: bookId.value }),
+}))
+
+const { hasRole } = useCurrentUser()
+const showBookmarks = computed(() => route.query.view === 'bookmarks')
+const supportsBookmarks = computed(() => {
+  const media = book.value?.media
+  return (
+    !book.value?.deleted &&
+    (media?.mediaProfile === 'PDF' ||
+      (media?.mediaProfile === 'EPUB' && !media.epubDivinaCompatible))
+  )
+})
+const bookmarksLink = computed(() => ({
+  query: { ...route.query, view: showBookmarks.value ? undefined : 'bookmarks' },
 }))
 
 const { data: series } = useQuery(() => ({

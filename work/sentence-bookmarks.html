@@ -1,0 +1,122 @@
+<div class="viz-dotted-background" id="komga-sentence-bookmark-preview">
+  <section class="reader" aria-label="Komga 문장 책갈피 미리보기">
+    <header class="toolbar">
+      <strong>느린 여행</strong>
+      <div class="actions">
+        <label><span class="sr-only">책 형식</span><select aria-label="책 형식"><option>EPUB</option><option>PDF</option></select></label>
+        <button type="button" class="toggle" aria-expanded="true" aria-controls="komga-bookmark-list">책갈피</button>
+      </div>
+    </header>
+    <div class="spread">
+      <article class="page" aria-label="본문">
+        <p class="location">3장 · 바닷가에서</p>
+        <p>아침이 밝자 마을 끝에서 파도 소리가 들려왔다.</p>
+        <p><mark class="quote">길을 잃고 나서야, 우리는 주변을 제대로 보기 시작했다.</mark></p>
+        <div class="selection-actions"><button type="button" class="save">문장 책갈피 추가</button></div>
+        <p>우리는 지도를 접고 좁은 길을 따라 걸었다.</p>
+        <p class="status" role="status"></p>
+      </article>
+      <aside id="komga-bookmark-list" aria-label="이 책의 문장 책갈피">
+        <h3>문장 책갈피</h3>
+        <ul></ul>
+      </aside>
+    </div>
+  </section>
+</div>
+<style>
+#komga-sentence-bookmark-preview { padding: 16px; color-scheme: light dark; font: 14px/1.55 system-ui, sans-serif; }
+#komga-sentence-bookmark-preview .reader { background: light-dark(#fff,#202324); color: light-dark(#24282b,#f0f2f3); border: 1px solid light-dark(#d3d9da,#454d4f); border-radius: 12px; overflow: hidden; --rule: light-dark(#dce2e3,#464f51); }
+#komga-sentence-bookmark-preview .toolbar, #komga-sentence-bookmark-preview .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#komga-sentence-bookmark-preview .toolbar { justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+#komga-sentence-bookmark-preview .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr); }
+#komga-sentence-bookmark-preview .spread:has(aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#komga-sentence-bookmark-preview .page, #komga-sentence-bookmark-preview aside { padding: 16px; }
+#komga-sentence-bookmark-preview .page { background: light-dark(#fbfaf6,#292823); }
+#komga-sentence-bookmark-preview aside { border-inline-start: 1px solid var(--rule); }
+#komga-sentence-bookmark-preview p { margin: 0 0 10px; }
+#komga-sentence-bookmark-preview h3 { margin: 0 0 6px; font: 600 1em/1.5 system-ui, sans-serif; }
+#komga-sentence-bookmark-preview .location, #komga-sentence-bookmark-preview small { color: light-dark(#505c60,#b9c4c7); }
+#komga-sentence-bookmark-preview mark { background: light-dark(#fde59b,#664d11); color: inherit; }
+#komga-sentence-bookmark-preview button, #komga-sentence-bookmark-preview select { color: inherit; font: inherit; background: light-dark(#fff,#282c2e); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 9px; }
+#komga-sentence-bookmark-preview .save { color: light-dark(#fff,#152c26); background: light-dark(#286653,#9bdbbe); border-color: transparent; }
+#komga-sentence-bookmark-preview .selection-actions { margin-bottom: 12px; }
+#komga-sentence-bookmark-preview ul { list-style: none; padding: 0; margin: 0; }
+#komga-sentence-bookmark-preview li { border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; padding: 5px 0; }
+#komga-sentence-bookmark-preview li button { border-color: transparent; background: transparent; }
+#komga-sentence-bookmark-preview .open { text-align: start; padding-inline-start: 0; }
+#komga-sentence-bookmark-preview small { display: block; margin-top: 3px; }
+#komga-sentence-bookmark-preview .status { margin: 0; }
+@media (max-width: 520px) { #komga-sentence-bookmark-preview { padding: 8px; } #komga-sentence-bookmark-preview .spread { grid-template-columns: minmax(0, 1fr); } #komga-sentence-bookmark-preview aside { border-inline-start: 0; border-top: 1px solid var(--rule); } }
+@media (pointer: coarse) { #komga-sentence-bookmark-preview button, #komga-sentence-bookmark-preview select { min-height: 44px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('komga-sentence-bookmark-preview');
+  const format = root.querySelector('select');
+  const toggle = root.querySelector('.toggle');
+  const panel = root.querySelector('aside');
+  const list = root.querySelector('ul');
+  const quote = root.querySelector('.quote');
+  const save = root.querySelector('.save');
+  const location = root.querySelector('.location');
+  const status = root.querySelector('.status');
+  const samples = ['바다는 우리가 아는 것보다 느리게 변했다.', quote.textContent];
+  const saved = { EPUB: new Set([0]), PDF: new Set([0]) };
+  const position = (index) => format.value === 'PDF' ? `${index === 0 ? 23 : 24}쪽` : '3장 · 바닷가에서';
+  const show = (index) => {
+    quote.textContent = samples[index];
+    quote.dataset.index = String(index);
+    location.textContent = position(index);
+  };
+  function render() {
+    list.replaceChildren();
+    const entries = saved[format.value];
+    save.disabled = entries.has(Number(quote.dataset.index));
+    save.textContent = save.disabled ? '저장됨' : '문장 책갈피 추가';
+    if (!entries.size) {
+      const empty = document.createElement('li');
+      empty.textContent = '저장한 문장이 없어요.';
+      list.append(empty);
+    }
+    [...entries].reverse().forEach((index) => {
+      const row = document.createElement('li');
+      const open = document.createElement('button');
+      const place = document.createElement('small');
+      const remove = document.createElement('button');
+      open.className = 'open';
+      open.textContent = `“${samples[index]}”`;
+      place.textContent = position(index);
+      open.append(place);
+      open.addEventListener('click', () => {
+        show(index);
+        save.disabled = true;
+        save.textContent = '저장됨';
+        status.textContent = '저장한 문장으로 이동했어요.';
+      });
+      remove.textContent = '삭제';
+      remove.setAttribute('aria-label', `책갈피 삭제 · ${samples[index]}`);
+      remove.addEventListener('click', () => {
+        entries.delete(index);
+        status.textContent = '책갈피를 삭제했어요.';
+        render();
+        (list.querySelector('.open') || toggle).focus();
+      });
+      row.append(open, remove);
+      list.append(row);
+    });
+  }
+  toggle.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  format.addEventListener('change', () => { show(1); status.textContent = ''; render(); });
+  save.addEventListener('click', () => {
+    saved[format.value].add(Number(quote.dataset.index));
+    status.textContent = '문장 책갈피를 저장했어요.';
+    render();
+    toggle.focus();
+  });
+  show(1);
+  render();
+})();
+</script>

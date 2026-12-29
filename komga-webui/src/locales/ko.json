@@ -1,4 +1,24 @@
 {
+  "sentence_bookmarks": {
+    "zoom_in": "확대",
+    "zoom_out": "축소",
+    "rotate": "페이지 회전",
+    "title": "문장 책갈피",
+    "add": "문장 책갈피 추가",
+    "empty": "저장한 문장이 없어요.",
+    "page": "{page}쪽",
+    "close": "닫기",
+    "remove": "책갈피 삭제",
+    "saved": "문장 책갈피를 저장했어요.",
+    "removed": "책갈피를 삭제했어요.",
+    "error": "문장 책갈피를 처리하지 못했어요. 다시 시도해 주세요.",
+    "missing": "저장한 문장의 원문 위치를 찾을 수 없어요.",
+    "selectable": "텍스트 선택",
+    "no_text": "이 페이지에는 선택할 수 있는 텍스트가 없어요.",
+    "pdf_error": "PDF 페이지를 불러오지 못했어요.",
+    "previous": "이전 페이지",
+    "next": "다음 페이지"
+  },
   "$vuetify": {
     "dataFooter": {
       "pageText": "{2} 중 {0}-{1}"
@@ -172,6 +192,7 @@
     "tooltip_incognito": "읽기 진행률은 저장되지 않습니다"
   },
   "browse_book": {
+    "total_reading_time": "총 읽은 시간: {duration}",
     "comment": "논평",
     "date_created": "생성됨",
     "date_modified": "마지막 수정일",

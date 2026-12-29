@@ -1,4 +1,24 @@
 {
+  "sentence_bookmarks": {
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "rotate": "Rotate page",
+    "title": "Sentence bookmarks",
+    "add": "Add sentence bookmark",
+    "empty": "No saved sentences yet.",
+    "page": "Page {page}",
+    "close": "Close",
+    "remove": "Delete bookmark",
+    "saved": "Sentence bookmark saved.",
+    "removed": "Bookmark deleted.",
+    "error": "Could not update sentence bookmarks. Try again.",
+    "missing": "Could not find the saved sentence.",
+    "selectable": "Selectable text",
+    "no_text": "This page has no selectable text.",
+    "pdf_error": "Could not load the PDF page.",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
   "$vuetify": {
     "dataFooter": {
       "pageText": "{0}-{1} of {2}"
@@ -172,6 +192,7 @@
     "tooltip_incognito": "Read progress will not be saved"
   },
   "browse_book": {
+    "total_reading_time": "Total reading time: {duration}",
     "comment": "COMMENT",
     "date_created": "CREATED",
     "date_modified": "LAST MODIFIED",

@@ -151,7 +151,25 @@ tio
     <v-container class="px-0">
       <v-row>
         <v-col>
-          <BookViewActions :book="book" />
+          <BookViewActions
+            :book="book"
+            :bookmarks-link="bookmarksLink"
+          />
+          <p
+            v-if="readingDuration"
+            class="text-body-small mt-2"
+          >
+            {{
+              $formatMessage(
+                {
+                  description: 'Book view: total active reading time',
+                  defaultMessage: 'Total reading time: {duration}',
+                  id: 'rXDrzo',
+                },
+                { duration: readingDuration },
+              )
+            }}
+          </p>
         </v-col>
       </v-row>
 
@@ -314,6 +332,7 @@ import { languageDisplayNames } from '@/utils/i18n/locale-helper'
 import { type ReadingDirection, readingDirectionMessages } from '@/types/ReadingDirection'
 import { isMessageDescriptor } from '@/stores/messages'
 import { useQuery } from '@pinia/colada'
+import { bookReadingTimeQuery } from '@/colada/books'
 import { bookReadListsQuery } from '@/colada/readlists'
 import type { Container } from '@/components/ContainerChip.vue'
 import { seriesCollectionsQuery } from '@/colada/collections'
@@ -325,6 +344,7 @@ import {
 } from '@/functions/browsing-context'
 import { commonMessages } from '@/utils/i18n/common-messages'
 import { enrichRouteQuery } from '@/functions/router'
+import type { RouteLocationRaw } from 'vue-router'
 import type { RouteLocationObject } from '@/types/route'
 import {
   contributorToContributorsQuery,
@@ -346,11 +366,29 @@ type OneShotAttributes = Pick<
 
 const props = defineProps<{
   book: BookDto
+  bookmarksLink?: RouteLocationRaw
   oneShotAttributes?: OneShotAttributes
 }>()
 
 const { isRead, progressPercent, pagesLeft } = useBookReadProgress(() => props.book)
 const { isDeleted, format } = useBook(() => props.book)
+
+const { data: readingTime } = useQuery(() => ({
+  ...bookReadingTimeQuery({ bookId: props.book.id }),
+  enabled: !isDeleted.value,
+}))
+const readingDuration = computed(() => {
+  const seconds = readingTime.value?.seconds
+  if (seconds === undefined) return undefined
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const unit = (value: number, name: string) =>
+    intl.formatNumber(value, { style: 'unit', unit: name, unitDisplay: 'short' })
+  if (hours)
+    return intl.formatList([unit(hours, 'hour'), unit(minutes % 60, 'minute')], { type: 'unit' })
+  if (minutes) return unit(minutes, 'minute')
+  return unit(seconds, 'second')
+})
 
 const { context } = useBrowsingContextFromRouteQuery()
 const popped = computed(() => popBrowsingContext(context.value))

@@ -1,0 +1,72 @@
+<div class="viz-dotted-background" id="komga-saved-sentences-preview">
+  <section class="screen" aria-label="책별 문장 책갈피">
+    <header><span>느린 여행</span><span class="format">EPUB</span></header>
+    <div class="content">
+      <section class="saved" aria-labelledby="saved-sentences-heading">
+        <h2 id="saved-sentences-heading">문장 책갈피 <small>2개</small></h2>
+        <ol>
+          <li>
+            <blockquote>길을 잃고 나서야, 우리는 주변을 제대로 보기 시작했다.</blockquote>
+            <div class="metadata"><small>3장 · 바닷가에서</small><button type="button" class="open" aria-label="바닷가에서의 원문 열기">원문 열기</button></div>
+          </li>
+          <li>
+            <blockquote>바다는 우리가 아는 것보다 느리게 변했다.</blockquote>
+            <div class="metadata"><small>2장 · 항구를 떠나며</small><button type="button" class="open" aria-label="항구를 떠나며의 원문 열기">원문 열기</button></div>
+          </li>
+        </ol>
+      </section>
+      <section class="original" aria-label="원문" hidden>
+        <button type="button" class="back">← 문장 책갈피</button>
+        <h2></h2>
+        <p><mark></mark></p>
+      </section>
+      <p class="sr-only" role="status"></p>
+    </div>
+  </section>
+</div>
+<style>
+#komga-saved-sentences-preview { padding: 14px; color-scheme: light dark; font: 14px/1.55 system-ui, sans-serif; }
+#komga-saved-sentences-preview .screen { --rule: light-dark(#dce2e3,#464f51); --support: light-dark(#505c60,#b9c4c7); background: light-dark(#fff,#202324); color: light-dark(#24282b,#f0f2f3); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+#komga-saved-sentences-preview header, #komga-saved-sentences-preview .metadata { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#komga-saved-sentences-preview header { padding: 10px 16px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+#komga-saved-sentences-preview .content { padding: 16px; }
+#komga-saved-sentences-preview h2 { margin: 0; font-size: 1.2em; }
+#komga-saved-sentences-preview small, #komga-saved-sentences-preview .format { color: var(--support); font-size: 0.9em; font-weight: 400; }
+#komga-saved-sentences-preview ol { padding: 0; margin: 8px 0 0; list-style: none; }
+#komga-saved-sentences-preview li { padding: 10px 0; border-top: 1px solid var(--rule); }
+#komga-saved-sentences-preview blockquote { margin: 0 0 5px; font-size: 1.08em; }
+#komga-saved-sentences-preview button { color: inherit; font: inherit; background: light-dark(#fff,#282c2e); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 9px; }
+#komga-saved-sentences-preview .original h2 { margin-top: 12px; }
+#komga-saved-sentences-preview mark { background: light-dark(#fde59b,#664d11); color: inherit; }
+@media (pointer: coarse) { #komga-saved-sentences-preview button { min-height: 44px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('komga-saved-sentences-preview');
+  const saved = root.querySelector('.saved');
+  const original = root.querySelector('.original');
+  const back = original.querySelector('.back');
+  const heading = original.querySelector('h2');
+  const quote = original.querySelector('mark');
+  const status = root.querySelector('[role="status"]');
+  let activeButton;
+  for (const button of saved.querySelectorAll('.open')) {
+    button.addEventListener('click', () => {
+      const entry = button.closest('li');
+      quote.textContent = entry.querySelector('blockquote').textContent;
+      heading.textContent = entry.querySelector('small').textContent;
+      activeButton = button;
+      saved.hidden = true;
+      original.hidden = false;
+      status.textContent = `원문 · ${heading.textContent}`;
+      back.focus();
+    });
+  }
+  back.addEventListener('click', () => {
+    original.hidden = true;
+    saved.hidden = false;
+    status.textContent = '문장 책갈피 목록';
+    activeButton.focus();
+  });
+})();
+</script>

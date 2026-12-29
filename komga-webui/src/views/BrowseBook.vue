@@ -23,6 +23,8 @@
         <v-icon>mdi-pencil</v-icon>
       </v-btn>
 
+      <book-bookmarks-button :book="book"/>
+
       <v-spacer/>
 
       <!--   Context notification for navigation   -->
@@ -123,6 +125,7 @@
           >
             {{ $t('common.read_on', {date: readProgressDate}) }}
           </div>
+          <book-reading-time v-if="!book.deleted" :book-id="book.id"/>
         </v-col>
 
         <v-col cols="8">
@@ -472,9 +475,12 @@ import {RawLocation} from 'vue-router/types/router'
 import {ReadListDto} from '@/types/komga-readlists'
 import {BookSearch, SearchConditionSeriesId, SearchConditionTag, SearchOperatorIs} from '@/types/komga-search'
 
+import BookReadingTime from '@/components/BookReadingTime.vue'
+import BookBookmarksButton from '@/components/BookBookmarksButton.vue'
+
 export default Vue.extend({
   name: 'BrowseBook',
-  components: {ReadMore, ToolbarSticky, ItemCard, BookActionsMenu, ReadListsExpansionPanels, VueHorizontal, RtlIcon},
+  components: {BookReadingTime, BookBookmarksButton, ReadMore, ToolbarSticky, ItemCard, BookActionsMenu, ReadListsExpansionPanels, VueHorizontal, RtlIcon},
   data: () => {
     return {
       MediaStatus,

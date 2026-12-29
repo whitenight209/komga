@@ -171,6 +171,10 @@
     "defaultMessage": "Rebuild search index",
     "description": "Task name: RebuildIndex"
   },
+  "13WBcB": {
+    "defaultMessage": "No saved sentences yet.",
+    "description": "Sentence bookmarks: empty book list"
+  },
   "13nnQg": {
     "defaultMessage": "Use the new NextUI as default for this server",
     "description": "Server settings: checkbox to use NextUI as the default UI"
@@ -462,6 +466,10 @@
   "7RfNiY": {
     "defaultMessage": "Summary",
     "description": "Form edit book: General - book summary"
+  },
+  "7ZAb/v": {
+    "defaultMessage": "Sentence bookmarks",
+    "description": "Sentence bookmarks: title"
   },
   "7gdpKG": {
     "defaultMessage": "Create",
@@ -1347,6 +1355,10 @@
     "defaultMessage": "Status",
     "description": "Filter panel: Series status"
   },
+  "PsFssX": {
+    "defaultMessage": "Book details",
+    "description": "Sentence bookmarks: return to book"
+  },
   "PvKF7E": {
     "defaultMessage": "Library deleted: {library}",
     "description": "Snackbar notification shown upon successful library deletion"
@@ -1483,6 +1495,10 @@
     "defaultMessage": "Automatic ordering",
     "description": "Read List view: automatic ordering"
   },
+  "SwSjjT": {
+    "defaultMessage": "Page {page}",
+    "description": "Sentence bookmarks: PDF page"
+  },
   "T3Ofay": {
     "defaultMessage": "Read on {readDate}",
     "description": "Book view: date read"
@@ -1566,6 +1582,10 @@
   "UfbIyV": {
     "defaultMessage": "Links",
     "description": "Book view table: links header"
+  },
+  "UgzWjm": {
+    "defaultMessage": "Retry",
+    "description": "Sentence bookmarks: retry request"
   },
   "Uj479p": {
     "defaultMessage": "Release date",
@@ -1690,6 +1710,10 @@
   "WY7aQf": {
     "defaultMessage": "Space saved",
     "description": "Known Duplicate Page Table header: space saved"
+  },
+  "WaIb06": {
+    "defaultMessage": "Delete bookmark",
+    "description": "Sentence bookmarks: delete entry"
   },
   "WhasCZ": {
     "defaultMessage": "New password",
@@ -3043,6 +3067,10 @@
     "defaultMessage": "Library",
     "description": "Browsing context: library"
   },
+  "pDTORJ": {
+    "defaultMessage": "Open original",
+    "description": "Sentence bookmarks: open source in reader"
+  },
   "pENCUD": {
     "defaultMessage": "Cancel",
     "description": "Confirmation dialog: Cancel button"
@@ -3150,6 +3178,10 @@
   "rRFQKU": {
     "defaultMessage": "Kobo Sync",
     "description": "Server settings: section header for Kobo Sync"
+  },
+  "rXDrzo": {
+    "defaultMessage": "Total reading time: {duration}",
+    "description": "Book view: total active reading time"
   },
   "rhtmLf": {
     "defaultMessage": "Order",
@@ -3430,6 +3462,10 @@
   "vvl9xP": {
     "defaultMessage": "Empty trash",
     "description": "Task name: EmptyTrash"
+  },
+  "w/KO7V": {
+    "defaultMessage": "Could not update sentence bookmarks. Try again.",
+    "description": "Sentence bookmarks: request failed"
   },
   "w2K5yu": {
     "defaultMessage": "Read Lists",

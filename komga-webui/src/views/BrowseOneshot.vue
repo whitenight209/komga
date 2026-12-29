@@ -25,6 +25,8 @@
         <v-icon>mdi-pencil</v-icon>
       </v-btn>
 
+      <book-bookmarks-button :book="book"/>
+
       <v-spacer/>
 
       <!--   Context notification for navigation   -->
@@ -133,6 +135,7 @@
           >
             {{ $t('common.read_on', {date: readProgressDate}) }}
           </div>
+          <book-reading-time v-if="!book.deleted" :book-id="book.id"/>
         </v-col>
 
         <v-col cols="8">
@@ -583,9 +586,12 @@ import {
 
 const tags = require('language-tags')
 
+import BookReadingTime from '@/components/BookReadingTime.vue'
+import BookBookmarksButton from '@/components/BookBookmarksButton.vue'
+
 export default Vue.extend({
   name: 'BrowseOneshot',
-  components: {
+  components: {BookReadingTime, BookBookmarksButton,
     OneshotActionsMenu,
     CollectionsExpansionPanels,
     ReadMore, ToolbarSticky, ItemCard, ReadListsExpansionPanels, VueHorizontal, RtlIcon,

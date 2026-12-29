@@ -29,6 +29,7 @@ import {
 } from '@/generated/openapi'
 import { useImageCacheStore } from '@/stores/image-cache'
 import { STALE_TIME } from '@/types/time'
+import { ApiBaseUrl } from '@/api/base'
 
 export const QUERY_KEYS_BOOKS = {
   root: ['books'] as const,
@@ -96,6 +97,20 @@ export const bookDetailQuery = defineQueryOptions(({ bookId }: { bookId: string 
       },
     }),
   staleTime: STALE_TIME.LONG,
+}))
+
+export const bookReadingTimeQuery = defineQueryOptions(({ bookId }: { bookId: string }) => ({
+  key: [...QUERY_KEYS_BOOKS.byId(bookId), 'reading-time'],
+  query: async ({ signal }) => {
+    const response = await fetch(
+      `${ApiBaseUrl.noSlash}/api/v1/books/${encodeURIComponent(bookId)}/reading-time`,
+      { credentials: 'include', signal },
+    )
+    if (!response.ok) throw new Error(`Could not load reading time (${response.status})`)
+    return (await response.json()) as { seconds: number }
+  },
+  staleTime: 0,
+  refetchOnWindowFocus: true,
 }))
 
 export const bookPreviousInSeries = defineQueryOptions(({ bookId }: { bookId: string }) => ({

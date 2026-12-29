@@ -128,6 +128,9 @@
   "111Isd": {
     "defaultMessage": "검색 인덱스 재구축"
   },
+  "13WBcB": {
+    "defaultMessage": "저장한 문장이 없어요."
+  },
   "13nnQg": {
     "defaultMessage": "신규 NextUI를 이 서버에 기본값으로 사용"
   },
@@ -346,6 +349,9 @@
   },
   "7RfNiY": {
     "defaultMessage": "요약"
+  },
+  "7ZAb/v": {
+    "defaultMessage": "문장 책갈피"
   },
   "7gdpKG": {
     "defaultMessage": "만들기"
@@ -1010,6 +1016,9 @@
   "Pp3+1S": {
     "defaultMessage": "상태"
   },
+  "PsFssX": {
+    "defaultMessage": "책 상세"
+  },
   "PvKF7E": {
     "defaultMessage": "서재 삭제됨: {library}"
   },
@@ -1112,6 +1121,9 @@
   "SuegoE": {
     "defaultMessage": "자동 정렬"
   },
+  "SwSjjT": {
+    "defaultMessage": "{page}쪽"
+  },
   "T3Ofay": {
     "defaultMessage": "{readDate}에 읽음"
   },
@@ -1174,6 +1186,9 @@
   },
   "UfbIyV": {
     "defaultMessage": "링크"
+  },
+  "UgzWjm": {
+    "defaultMessage": "다시 시도"
   },
   "Uj479p": {
     "defaultMessage": "발매일"
@@ -1267,6 +1282,9 @@
   },
   "WY7aQf": {
     "defaultMessage": "절약된 공간"
+  },
+  "WaIb06": {
+    "defaultMessage": "책갈피 삭제"
   },
   "WhasCZ": {
     "defaultMessage": "새 패스워드"
@@ -2282,6 +2300,9 @@
   "pCBNlA": {
     "defaultMessage": "서재"
   },
+  "pDTORJ": {
+    "defaultMessage": "원문 열기"
+  },
   "pENCUD": {
     "defaultMessage": "취소"
   },
@@ -2362,6 +2383,9 @@
   },
   "rRFQKU": {
     "defaultMessage": "Kobo 동기화"
+  },
+  "rXDrzo": {
+    "defaultMessage": "총 읽은 시간: {duration}"
   },
   "rhtmLf": {
     "defaultMessage": "순서"
@@ -2572,6 +2596,9 @@
   },
   "vvl9xP": {
     "defaultMessage": "휴지통 비우기"
+  },
+  "w/KO7V": {
+    "defaultMessage": "문장 책갈피를 처리하지 못했어요. 다시 시도해 주세요."
   },
   "w2K5yu": {
     "defaultMessage": "읽기 목록"

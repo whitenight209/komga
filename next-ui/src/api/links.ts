@@ -5,10 +5,12 @@ export function bookReaderUrl(
   epub: boolean,
   incognito: boolean = false,
   readListId?: string,
+  bookmarkId?: string,
 ): string | undefined {
   if (bookId) {
-    let url = `${ApiBaseUrl.noSlash}/classic/book/${bookId}/read${epub ? '-epub' : ''}?incognito=${incognito}`
+    let url = `${ApiBaseUrl.noSlash}/classic/book/${bookId}/read${epub ? '-epub' : bookmarkId ? '-pdf' : ''}?incognito=${incognito}`
     if (readListId) url += `&context=READLIST&contextId=${readListId}`
+    if (bookmarkId) url += `&bookmark=${encodeURIComponent(bookmarkId)}`
     return url
   }
   return undefined

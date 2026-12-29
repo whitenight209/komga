@@ -21,6 +21,9 @@
           <v-icon>mdi-table-of-contents</v-icon>
         </v-btn>
 
+        <v-btn icon :aria-label="$t('sentence_bookmarks.title')" @click="showBookmarks = true">
+          <v-icon>mdi-bookmark-multiple-outline</v-icon>
+        </v-btn>
         <v-toolbar-title> {{ bookTitle }}</v-toolbar-title>
         <v-spacer></v-spacer>
 
@@ -120,6 +123,17 @@
         </v-tab-item>
       </v-tabs>
     </v-navigation-drawer>
+
+    <reading-time-tracker v-if="readingTimeReady && !incognito && !bookmarkPreview" :key="`time-${bookId}`" :book-id="bookId"/>
+    <sentence-bookmarks
+      :key="bookId"
+      v-model="showBookmarks"
+      :book-id="bookId"
+      :selection="bookmarkSelection"
+      :readonly="incognito"
+      @open="openBookmark"
+      @saved="clearBookmarkSelection"
+    />
 
     <header id="headerMenu"/>
 
@@ -331,10 +345,14 @@ import {getBookReadRouteFromMedia} from '@/functions/book-format'
 import SettingsSelect from '@/components/SettingsSelect.vue'
 import {createR2Progression, r2ProgressionToReadingPosition} from '@/functions/readium'
 import {debounce} from 'lodash'
+import SentenceBookmarks from '@/components/readers/SentenceBookmarks.vue'
+import ReadingTimeTracker from '@/components/readers/ReadingTimeTracker.vue'
+import {BookBookmark, BookmarkSelection, bookBookmarksUrl, getBookBookmarks} from '@/functions/bookmarks'
+import {captureEpubSelection, epubResourceHref, epubResourceUrl, highlightEpubRange, restoreEpubRange} from '@/functions/epub-bookmarks'
 
 export default Vue.extend({
   name: 'EpubReader',
-  components: {SettingsSelect, ShortcutHelpDialog, TocList, SettingsSwitch},
+  components: {SettingsSelect, ShortcutHelpDialog, TocList, SettingsSwitch, SentenceBookmarks, ReadingTimeTracker},
   data: function () {
     return {
       screenfull,
@@ -345,6 +363,12 @@ export default Vue.extend({
       siblingPrevious: {} as BookDto,
       siblingNext: {} as BookDto,
       incognito: false,
+      readingTimeReady: false,
+      showBookmarks: false,
+      bookmarkSelection: null as BookmarkSelection | null,
+      bookmarkPreview: false,
+      bookmarkObserver: null as MutationObserver | null,
+      bookmarkCleanup: null as (() => void) | null,
       context: {} as Context,
       contextName: '',
       showSettings: false,
@@ -445,7 +469,8 @@ export default Vue.extend({
     if (screenfull.isEnabled) screenfull.on('change', this.fullscreenChanged)
   },
   beforeDestroy() {
-    this.d2Reader.stop()
+    this.bookmarkCleanup?.()
+    this.d2Reader.stop?.()
   },
   destroyed() {
     this.$vuetify.rtl = (this.$t('common.locale_rtl') === 'true')
@@ -474,7 +499,11 @@ export default Vue.extend({
       // route update means either:
       // - going to previous/next book, in this case the query.page is not set, so it will default to first page
       // - pressing the back button of the browser and navigating to the previous book, in this case the query.page is set, so we honor it
-      this.d2Reader.stop()
+      this.bookmarkCleanup?.()
+      this.bookmarkSelection = null
+      this.bookmarkPreview = false
+      this.showBookmarks = false
+      this.d2Reader.stop?.()
       this.setup(to.params.bookId, Number(to.query.page))
     }
     next()
@@ -724,11 +753,14 @@ export default Vue.extend({
       this.toggleToolbars()
     },
     async setup(bookId: string) {
+      this.readingTimeReady = false
       this.book = await this.$komgaBooks.getBook(bookId)
       this.series = await this.$komgaSeries.getOneSeries(this.book.seriesId)
 
       const progression = await this.$komgaBooks.getProgression(bookId)
       const initialLocation = r2ProgressionToReadingPosition(progression, bookId)
+      const bookmarkId = this.$route.params.bookId === bookId ? this.$route.query.bookmark : undefined
+      this.bookmarkPreview = typeof bookmarkId === 'string'
 
       // parse query params to get context and contextId
       if (this.$route.query.contextId && this.$route.query.context
@@ -822,6 +854,18 @@ export default Vue.extend({
         },
       })
 
+      this.watchBookmarkSelection(bookId)
+      if (typeof bookmarkId === 'string') {
+        try {
+          const result = await getBookBookmarks(bookId)
+          const item = result.items.find(entry => entry.id === bookmarkId)
+          if (item) await this.openBookmark(item, result.mediaRevision)
+          else this.sendNotification(String(this.$t('sentence_bookmarks.missing')))
+        } catch (_) {
+          this.sendNotification(String(this.$t('sentence_bookmarks.error')))
+        }
+      }
+      this.readingTimeReady = true
       this.fixedLayout = this.d2Reader.publicationLayout === 'fixed'
 
       this.tocs.toc = this.d2Reader.tableOfContents
@@ -849,6 +893,86 @@ export default Vue.extend({
         this.siblingPrevious = {} as BookDto
       }
     },
+    watchBookmarkSelection(bookId: string) {
+      const wrapper = document.getElementById('iframe-wrapper')
+      if (!wrapper) return
+      const frames = new Map<HTMLIFrameElement, () => void>()
+      const resume = () => {
+        this.bookmarkPreview = false
+        wrapper.parentElement?.dispatchEvent(new Event('komga-reader-activity', {bubbles: true}))
+      }
+      const frameHandler = (iframe: HTMLIFrameElement) => {
+        let cleanup = () => {}
+        const attach = () => {
+          cleanup()
+          const doc = iframe.contentDocument
+          if (!doc) return
+          const selectionChanged = () => {
+            if (this.incognito) return
+            const href = epubResourceHref(doc, bookId)
+            const current = this.currentLocation
+            const sameResource = current?.href?.split('#')[0].endsWith(`/${href}`) || current?.href === href
+            this.bookmarkSelection = href ? captureEpubSelection(doc, href, sameResource ? current?.title : doc.title, sameResource ? current?.locations?.progression : undefined) : null
+          }
+          doc.addEventListener('selectionchange', selectionChanged)
+          for (const event of ['pointerdown', 'keydown', 'wheel']) doc.addEventListener(event, resume, true)
+          cleanup = () => {
+            doc.removeEventListener('selectionchange', selectionChanged)
+            for (const event of ['pointerdown', 'keydown', 'wheel']) doc.removeEventListener(event, resume, true)
+          }
+        }
+        iframe.addEventListener('load', attach)
+        attach()
+        frames.set(iframe, () => { iframe.removeEventListener('load', attach); cleanup() })
+      }
+      const sync = () => {
+        for (const [frame, cleanup] of frames) {
+          if (!wrapper.contains(frame)) { cleanup(); frames.delete(frame) }
+        }
+        wrapper.querySelectorAll('iframe').forEach(frame => { if (!frames.has(frame)) frameHandler(frame) })
+      }
+      this.bookmarkObserver = new MutationObserver(sync)
+      this.bookmarkObserver.observe(wrapper, {childList: true, subtree: true})
+      for (const event of ['pointerdown', 'keydown', 'wheel']) this.$el.addEventListener(event, resume, true)
+      sync()
+      this.bookmarkCleanup = () => {
+        this.bookmarkObserver?.disconnect()
+        for (const cleanup of frames.values()) cleanup()
+        for (const event of ['pointerdown', 'keydown', 'wheel']) this.$el.removeEventListener(event, resume, true)
+      }
+    },
+    clearBookmarkSelection(selection: BookmarkSelection) {
+      if (this.bookmarkSelection !== selection) return
+      this.bookmarkSelection = null
+      this.$el.querySelectorAll('iframe').forEach(frame => frame.contentDocument?.getSelection()?.removeAllRanges())
+    },
+    async openBookmark(item: BookBookmark, revision: string) {
+      const locator = item.locator
+      if (locator.type !== 'EPUB') return
+      const bookId = this.bookId
+      const prefix = epubResourceUrl(bookId)
+      const url = new URL(locator.href, prefix)
+      if (!url.href.startsWith(prefix)) return
+      this.bookmarkPreview = true
+      const matches = () => Array.from(this.$el.querySelectorAll('iframe'))
+        .map(frame => frame.contentDocument)
+        .find(doc => doc && epubResourceHref(doc, bookId) === locator.href && doc.readyState === 'complete')
+      const documentReady = matches()
+      if (!documentReady) await this.d2Reader.goTo({href: url.href, type: 'application/xhtml+xml', locations: {progression: locator.progression || 0}})
+      for (let attempt = 0; attempt < 50 && this.bookId === bookId; attempt++) {
+        const doc = matches()
+        if (doc) {
+          const range = restoreEpubRange(doc, locator, item.quote, item.mediaRevision === revision)
+          if (range) {
+            highlightEpubRange(range)
+            return
+          }
+          break
+        }
+        await new Promise(resolve => window.setTimeout(resolve, 80))
+      }
+      if (this.bookId === bookId) this.sendNotification(String(this.$t('sentence_bookmarks.missing')))
+    },
     historyBack() {
       this.d2Reader.historyBack()
     },
@@ -860,7 +984,7 @@ export default Vue.extend({
       this.historyCanGoBack = this.d2Reader.historyCurrentIndex > 0
       this.historyCanGoForward = this.d2Reader.historyCurrentIndex < this.d2Reader.history?.length - 1
 
-      this.markProgress(location)
+      if (!this.bookmarkPreview) this.markProgress(location)
       this.currentLocation = location
       return new Promise(function (resolve, _) {
         resolve(location)
@@ -918,6 +1042,10 @@ export default Vue.extend({
       this.closeBook()
     },
     closeBook() {
+      if (typeof this.$route.query.bookmark === 'string') {
+        window.location.assign(bookBookmarksUrl(this.bookId))
+        return
+      }
       this.$router.push(
         {
           name: this.book.oneshot ? 'browse-oneshot' : 'browse-book',
@@ -958,7 +1086,7 @@ export default Vue.extend({
       this.notification.enabled = true
     },
     markProgress: debounce(function (this: any, location: Locator) {
-      if (!this.incognito) {
+      if (!this.incognito && !this.bookmarkPreview) {
         this.$komgaBooks.updateProgression(this.bookId, createR2Progression(location))
       }
     }, 500),
