@@ -128,3 +128,63 @@ jobs:
           path: dist/*
           retention-days: 30
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (!inputs.commit || inputs.commit == github.sha)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+    concurrency: ghcr-main
+    env:
+      IMAGE: ghcr.io/whitenight209/komga
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: komga-jar-${{ github.sha }}
+          path: dist
+      - name: Verify CI output and isolate the runtime build context
+        run: |
+          mkdir image
+          cd dist
+          sha256sum -c SHA256SUMS
+          cp komga-*.jar ../image/application.jar
+      - name: Build Linux ARM64 image
+        run: |
+          docker build --platform linux/arm64 --file .github/runtime.Dockerfile \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:sha-$GITHUB_SHA" image
+          test "$(docker image inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{.Os}}/{{.Architecture}}')" = linux/arm64
+          docker run --rm --network none --entrypoint java "$IMAGE:sha-$GITHUB_SHA" -version
+      - name: Push exact commit and record registry digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker push "$IMAGE:sha-$GITHUB_SHA" | tee push.log
+          digest=$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' push.log)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "$IMAGE@$digest" > image.txt
+          cat image.txt >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]; then
+            docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: image-${{ github.sha }}
+          path: image.txt
+          if-no-files-found: error
+          retention-days: 90
