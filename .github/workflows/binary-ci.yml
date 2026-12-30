@@ -20,10 +20,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  route:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    outputs:
+      opc: ${{ steps.check.outputs.opc }}
+    steps:
+      - name: Prefer OPC and fall back to GitHub ARM64
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          api() {
+            timeout 12s gh api -H 'X-GitHub-Api-Version: 2026-03-10' "repos/$GITHUB_REPOSITORY/actions/$1" "${@:2}"
+          }
+          fallback() {
+            echo "::notice::Using GitHub ARM64 ($1)"
+            exit 0
+          }
+          id=$(api workflows/opc-probe.yml/dispatches -f ref=main -f "inputs[caller]=$GITHUB_RUN_ID" --jq .workflow_run_id) || fallback 'probe unavailable'
+          [[ "$id" =~ ^[0-9]+$ ]] || fallback 'missing probe ID'
+          cleanup() {
+            api "runs/$id/cancel" -X POST --silent || true
+          }
+          trap cleanup EXIT
+          deadline=$((SECONDS + 60))
+          while (( SECONDS < deadline )); do
+            result=$(api "runs/$id" --jq '.conclusion // "pending"') || break
+            if [[ "$result" != pending ]]; then
+              trap - EXIT
+              [[ "$result" == success ]] || fallback "probe $result"
+              echo "opc=true" >> "$GITHUB_OUTPUT"
+              echo "Using opc-runner"
+              exit 0
+            fi
+            sleep 3
+          done
+          fallback 'OPC did not respond'
+
   build:
+    needs: route
     # The controller merges immediately and validates the resulting main SHA.
-    if: github.event_name != 'pull_request' || github.head_ref != 'sync/upstream' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04-arm
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.head_ref != 'sync/upstream' || github.event.pull_request.head.repo.full_name != github.repository) }}
+    runs-on: ${{ fromJSON(needs.route.outputs.opc == 'true' && '["self-hosted","Linux","ARM64","opc"]' || '["ubuntu-24.04-arm"]') }}
     timeout-minutes: 50
     defaults:
       run:
@@ -78,7 +121,7 @@ jobs:
           find komga/build/libs -maxdepth 1 -name 'komga-*.jar' ! -name '*-plain.jar' -exec cp {} dist/ \;
           test "$(find dist -name '*.jar' | wc -l)" -eq 1
           cd dist
-          shasum -a 256 ./*.jar > SHA256SUMS
+          sha256sum ./*.jar > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: komga-jar-${{ inputs.commit || github.sha }}

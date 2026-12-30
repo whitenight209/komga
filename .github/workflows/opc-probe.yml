@@ -1,0 +1,19 @@
+name: OPC availability
+run-name: OPC probe for ${{ inputs.caller }}
+on:
+  workflow_dispatch:
+    inputs:
+      caller:
+        description: CI run ID
+        type: string
+        required: true
+permissions: {}
+jobs:
+  probe:
+    runs-on: [self-hosted, Linux, ARM64, opc]
+    timeout-minutes: 1
+    steps:
+      - name: Check OPC runner
+        env:
+          NAME: ${{ runner.name }}
+        run: test "$NAME" = opc-runner
