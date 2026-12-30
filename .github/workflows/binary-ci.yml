@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # The controller merges immediately and validates the resulting main SHA.
+    if: github.event_name != 'pull_request' || github.head_ref != 'sync/upstream' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 50
     defaults:
       run:
@@ -38,8 +40,8 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ inputs.commit }}
         run: |
-          test "$(uname -s)" = Darwin
-          test "$(uname -m)" = arm64
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = aarch64
           if [[ -n "$EXPECTED_COMMIT" ]]; then
             [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
             test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
